@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catholic Faith Companion | വിശ്വാസ സഹായി</title>
+<meta name="description" content="An AI-powered Catholic faith companion to help you answer questions, pray daily prayers, and guide through the Rosary — in English and Malayalam.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;1,400&family=Lato:wght@300;400;700&family=Noto+Sans+Malayalam:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --purple: #534AB7;
+    --purple-light: #EEEDFE;
+    --purple-mid: #AFA9EC;
+    --gold: #BA7517;
+    --gold-light: #FAEEDA;
+    --bg: #FAF9F6;
+    --surface: #FFFFFF;
+    --surface2: #F4F2EE;
+    --border: rgba(0,0,0,0.09);
+    --border2: rgba(0,0,0,0.16);
+    --text: #1A1814;
+    --text2: #5C5850;
+    --text3: #9B9690;
+    --radius: 14px;
+    --radius-sm: 8px;
+    --shadow: 0 2px 16px rgba(0,0,0,0.07);
+  }
+
+  body {
+    font-family: 'Lato', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* NAV */
+  nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 0 1.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 60px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .nav-cross {
+    font-size: 20px;
+    color: var(--purple);
+  }
+
+  .nav-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .nav-title span {
+    font-family: 'Noto Sans Malayalam', sans-serif;
+    font-size: 12px;
+    color: var(--text2);
+    display: block;
+    line-height: 1.2;
+  }
+
+  .lang-toggle {
+    display: flex;
+    gap: 6px;
+  }
+
+  .lang-btn {
+    font-size: 12px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    cursor: pointer;
+    background: var(--surface);
+    color: var(--text2);
+    font-family: 'Lato', sans-serif;
+    transition: all 0.15s;
+  }
+
+  .lang-btn.active {
+    background: var(--purple);
+    color: #fff;
+    border-color: var(--purple);
+    font-weight: 700;
+  }
+
+  /* HERO */
+  .hero {
+    background: linear-gradient(135deg, #2D2860 0%, #534AB7 60%, #7F77DD 100%);
+    color: white;
+    text-align: center;
+    padding: 3.5rem 1.5rem 2.5rem;
+  }
+
+  .hero-cross {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 1rem;
+    opacity: 0.9;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(24px, 5vw, 38px);
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+
+  .hero h1 .ml {
+    font-family: 'Noto Sans Malayalam', sans-serif;
+    font-size: clamp(16px, 3vw, 22px);
+    font-weight: 400;
+    opacity: 0.85;
+    display: block;
+  }
+
+  .hero-verse {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 14px;
+    opacity: 0.8;
+    margin-top: 10px;
+  }
+
+  /* MAIN LAYOUT */
+  .container {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+  }
+
+  /* TABS */
+  .tabs-wrap {
+    background: var(--surface);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+    margin-bottom: 1.5rem;
+  }
+
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .tabs::-webkit-scrollbar { display: none; }
+
+  .tab {
+    flex: 1;
+    min-width: 80px;
+    padding: 14px 8px;
+    font-size: 13px;
+    font-weight: 500;
+    text-align: center;
+    cursor: pointer;
+    color: var(--text2);
+    border-bottom: 3px solid transparent;
+    transition: all 0.15s;
+    white-space: nowrap;
+    background: none;
+    border-top: none;
+    border-left: none;
+    border-right: none;
+    font-family: 'Lato', sans-serif;
+  }
+
+  .tab.active { color: var(--purple); border-bottom-color: var(--purple); }
+  .tab:hover:not(.active) { background: var(--surface2); }
+
+  .panel { display: none; padding: 1.5rem; }
+  .panel.active { display: block; }
+
+  /* CHAT */
+  .pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+    margin-bottom: 1.25rem;
+  }
+
+  .pill {
+    font-size: 12px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border2);
+    color: var(--text2);
+    cursor: pointer;
+    background: var(--surface);
+    transition: all 0.15s;
+    line-height: 1.4;
+    font-family: 'Lato', sans-serif;
+  }
+
+  .pill.ml { font-family: 'Noto Sans Malayalam', sans-serif; }
+  .pill:hover { background: var(--purple-light); color: var(--purple); border-color: var(--purple-mid); }
+
+  .chat-area {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 280px;
+    margin-bottom: 1.25rem;
+  }
+
+  .msg { display: flex; flex-direction: column; gap: 4px; }
+  .msg.user { align-items: flex-end; }
+  .msg.ai { align-items: flex-start; }
+
+  .slabel {
+    font-size: 10px;
+    color: var(--text3);
+    padding: 0 4px;
+    font-family: 'Lato', sans-serif;
+  }
+
+  .bubble {
+    max-width: 86%;
+    padding: 12px 16px;
+    border-radius: 16px;
+    font-size: 14px;
+    line-height: 1.75;
+  }
+
+  .user .bubble {
+    background: var(--purple);
+    color: #fff;
+    border-radius: 16px 16px 4px 16px;
+  }
+
+  .ai .bubble {
+    background: var(--surface2);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 4px 16px 16px 16px;
+  }
+
+  .verse-block {
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-left: 3px solid var(--purple);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 13px;
+    color: var(--text2);
+    background: var(--surface);
+    border-radius: 0 6px 6px 0;
+  }
+
+  .verse-block.ml { font-family: 'Noto Sans Malayalam', sans-serif; font-style: normal; }
+  .verse-block cite { display: block; margin-top: 4px; font-size: 11px; font-style: normal; font-family: 'Lato', sans-serif; color: var(--purple); font-weight: 700; }
+
+  .msg-actions { display: flex; gap: 6px; margin-top: 3px; padding: 0 4px; }
+  .act-btn {
+    font-size: 11px; padding: 4px 10px; border-radius: 12px;
+    border: 1px solid var(--border2); background: var(--surface);
+    color: var(--text2); cursor: pointer; transition: all 0.15s;
+    font-family: 'Lato', sans-serif;
+  }
+  .act-btn:hover { background: var(--purple-light); color: var(--purple); border-color: var(--purple-mid); }
+  .act-btn:disabled { opacity: 0.5; cursor: default; }
+
+  .loading-dots {
+    display: flex; gap: 5px; padding: 12px 16px;
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 4px 16px 16px 16px; width: fit-content;
+  }
+
+  .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--purple); opacity: 0.35;
+    animation: pulse 1.2s ease-in-out infinite;
+  }
+
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 0.35; transform: scale(0.8); }
+    50% { opacity: 1; transform: scale(1); }
+  }
+
+  .input-row {
+    display: flex; gap: 10px; align-items: flex-end;
+    border-top: 1px solid var(--border); padding-top: 1.25rem;
+  }
+
+  .input-row textarea {
+    flex: 1; resize: none; font-family: 'Lato', sans-serif; font-size: 14px;
+    border: 1px solid var(--border2); border-radius: 12px;
+    padding: 10px 14px; background: var(--surface); color: var(--text);
+    line-height: 1.5; min-height: 44px; max-height: 120px;
+    transition: border-color 0.15s;
+  }
+
+  .input-row textarea.ml { font-family: 'Noto Sans Malayalam', sans-serif; }
+  .input-row textarea:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px rgba(83,74,183,0.12); }
+
+  .send-btn {
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--purple); border: none; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0; transition: opacity 0.15s, transform 0.1s;
+  }
+
+  .send-btn:hover { opacity: 0.88; transform: scale(1.05); }
+  .send-btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+  .send-btn svg { width: 18px; height: 18px; fill: white; }
+
+  /* API KEY NOTICE */
+  .api-notice {
+    background: var(--gold-light);
+    border: 1px solid #EF9F27;
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #633806;
+    margin-bottom: 1rem;
+    line-height: 1.6;
+  }
+  .api-notice a { color: var(--gold); font-weight: 700; }
+  .api-notice input {
+    width: 100%; margin-top: 8px; padding: 8px 12px;
+    border: 1px solid #EF9F27; border-radius: 8px;
+    font-size: 13px; font-family: 'Lato', sans-serif;
+    background: white; color: var(--text);
+  }
+  .api-notice input:focus { outline: none; border-color: var(--gold); }
+
+  /* PRAYERS */
+  .prayer-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+    margin-bottom: 1.25rem;
+  }
+
+  .prayer-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .prayer-card:hover { border-color: var(--purple); box-shadow: 0 2px 10px rgba(83,74,183,0.1); }
+  .prayer-card.selected { border-color: var(--purple); background: var(--purple-light); }
+  .prayer-card .p-icon { font-size: 22px; margin-bottom: 8px; }
+  .prayer-card .p-title { font-size: 13px; font-weight: 700; color: var(--text); }
+  .prayer-card .p-sub { font-size: 11px; color: var(--text2); margin-top: 3px; }
+
+  .prayer-text-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    display: none;
+  }
+
+  .prayer-text-box.show { display: block; }
+  .prayer-text-box h3 { font-family: 'Playfair Display', serif; font-size: 18px; font-weight: 500; color: var(--text); margin-bottom: 12px; }
+  .prayer-text-box p { font-size: 14px; line-height: 2; color: var(--text); }
+  .prayer-text-box p.ml { font-family: 'Noto Sans Malayalam', sans-serif; }
+
+  .prayer-actions { display: flex; gap: 8px; margin-top: 14px; }
+
+  .btn-outline {
+    font-size: 12px; padding: 6px 16px; border-radius: 20px;
+    border: 1px solid var(--border2); background: var(--surface);
+    color: var(--text2); cursor: pointer; transition: all 0.15s;
+    font-family: 'Lato', sans-serif;
+  }
+
+  .btn-outline:hover { background: var(--purple-light); color: var(--purple); border-color: var(--purple-mid); }
+
+  /* ROSARY */
+  .mystery-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 1.25rem; }
+
+  .myst-btn {
+    font-size: 12px; padding: 6px 14px; border-radius: 20px;
+    border: 1px solid var(--border2); cursor: pointer;
+    background: var(--surface); color: var(--text2); transition: all 0.15s;
+    font-family: 'Lato', sans-serif;
+  }
+
+  .myst-btn.active { background: var(--purple); color: white; border-color: var(--purple); font-weight: 700; }
+  .myst-btn:hover:not(.active) { background: var(--purple-light); color: var(--purple); }
+
+  .mystery-info {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 1rem;
+  }
+
+  .mystery-info h3 { font-family: 'Playfair Display', serif; font-size: 16px; font-weight: 500; color: var(--text); margin-bottom: 4px; }
+  .mystery-info p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+  .mystery-info p.ml { font-family: 'Noto Sans Malayalam', sans-serif; }
+
+  .decades { display: flex; flex-direction: column; gap: 8px; }
+
+  .decade {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .decade:hover { border-color: var(--purple-mid); }
+  .decade.open { border-color: var(--purple); }
+
+  .decade-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .decade-num { font-size: 11px; font-weight: 700; color: var(--purple); min-width: 20px; }
+  .decade-name { font-size: 14px; font-weight: 500; color: var(--text); flex: 1; }
+  .decade-name.ml { font-family: 'Noto Sans Malayalam', sans-serif; font-size: 13px; }
+  .decade-chevron { font-size: 13px; color: var(--text3); transition: transform 0.2s; }
+  .decade.open .decade-chevron { transform: rotate(180deg); }
+
+  .decade-body {
+    display: none; margin-top: 10px; font-size: 13px; color: var(--text2);
+    line-height: 1.75; border-top: 1px solid var(--border); padding-top: 10px;
+  }
+
+  .decade-body.ml { font-family: 'Noto Sans Malayalam', sans-serif; }
+  .decade.open .decade-body { display: block; }
+
+  /* SAVED */
+  .saved-list { display: flex; flex-direction: column; gap: 12px; }
+
+  .saved-empty {
+    text-align: center; padding: 3rem 1rem; font-size: 14px;
+    color: var(--text2); font-style: italic; font-family: 'Playfair Display', serif;
+  }
+
+  .saved-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 14px 16px;
+  }
+
+  .saved-q { font-size: 12px; font-weight: 700; color: var(--purple); margin-bottom: 8px; }
+  .saved-a { font-size: 13px; color: var(--text); line-height: 1.7; }
+  .saved-a.ml { font-family: 'Noto Sans Malayalam', sans-serif; }
+
+  .saved-actions { display: flex; gap: 8px; margin-top: 10px; }
+
+  .btn-share {
+    font-size: 11px; padding: 4px 12px; border-radius: 12px;
+    border: 1px solid var(--purple-mid); background: var(--purple-light);
+    color: var(--purple); cursor: pointer; font-family: 'Lato', sans-serif; transition: all 0.15s;
+  }
+
+  .btn-share:hover { background: var(--purple); color: white; }
+
+  .btn-del {
+    font-size: 11px; padding: 4px 12px; border-radius: 12px;
+    border: 1px solid var(--border2); background: var(--surface);
+    color: var(--text2); cursor: pointer; font-family: 'Lato', sans-serif; transition: all 0.15s;
+  }
+
+  .btn-del:hover { background: #FCEBEB; color: #A32D2D; border-color: #F09595; }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--purple); color: white; padding: 10px 22px;
+    border-radius: 24px; font-size: 13px; font-family: 'Lato', sans-serif;
+    opacity: 0; transition: opacity 0.3s; pointer-events: none; z-index: 999;
+    box-shadow: 0 4px 20px rgba(83,74,183,0.3);
+  }
+
+  .toast.show { opacity: 1; }
+
+  /* FOOTER */
+  footer {
+    text-align: center;
+    padding: 2rem 1rem;
+    font-size: 12px;
+    color: var(--text3);
+    border-top: 1px solid var(--border);
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+  }
+
+  /* RESPONSIVE */
+  @media (max-width: 480px) {
+    .hero { padding: 2.5rem 1rem 2rem; }
+    .panel { padding: 1rem; }
+    .prayer-grid { grid-template-columns: repeat(2, 1fr); }
+    nav { padding: 0 1rem; }
+  }
+
+  /* WELCOME CARD */
+  .welcome-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem;
+    font-size: 14px;
+    color: var(--text2);
+    line-height: 1.8;
+  }
+
+  .welcome-card strong {
+    font-family: 'Lato', sans-serif; font-weight: 700;
+    font-size: 13px; color: var(--text); display: block; margin-bottom: 6px;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">
+    <span class="nav-cross">✝</span>
+    <div class="nav-title">Catholic Faith Companion <span>വിശ്വാസ സഹായി</span></div>
+  </div>
+  <div class="lang-toggle">
+    <button class="lang-btn active" onclick="setLang('en')">English</button>
+    <button class="lang-btn" onclick="setLang('ml')">മലയാളം</button>
+  </div>
+</nav>
+
+<div class="hero">
+  <span class="hero-cross">✝</span>
+  <h1>Catholic Faith Companion <span class="ml">വിശ്വാസ സഹായി</span></h1>
+  <p class="hero-verse">"I am the way, the truth, and the life." — John 14:6</p>
+</div>
+
+<div class="container">
+  <div class="tabs-wrap">
+    <div class="tabs">
+      <button class="tab active" onclick="showTab('chat')" id="t-chat">💬 Ask</button>
+      <button class="tab" onclick="showTab('prayer')" id="t-prayer">🙏 Prayers</button>
+      <button class="tab" onclick="showTab('rosary')" id="t-rosary">📿 Rosary</button>
+      <button class="tab" onclick="showTab('saved')" id="t-saved">⭐ Saved</button>
+    </div>
+
+    <!-- CHAT -->
+    <div class="panel active" id="p-chat">
+      <div class="api-notice" id="api-notice">
+        <strong>Setup required:</strong> Enter your <a href="https://console.anthropic.com/settings/keys" target="_blank">Anthropic API key</a> to enable AI responses. Your key is stored only in your browser.
+        <input type="password" id="apiKey" placeholder="sk-ant-..." oninput="saveKey(this.value)">
+      </div>
+      <div class="pills" id="pills"></div>
+      <div class="chat-area" id="chat"></div>
+      <div class="input-row">
+        <textarea id="userInput" rows="1" onkeydown="handleKey(event)" oninput="autoResize(this)"></textarea>
+        <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+          <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- PRAYERS -->
+    <div class="panel" id="p-prayer">
+      <div class="prayer-grid" id="prayer-grid"></div>
+      <div class="prayer-text-box" id="prayer-box">
+        <h3 id="prayer-title"></h3>
+        <p id="prayer-body"></p>
+        <div class="prayer-actions">
+          <button class="btn-outline" onclick="copyPrayer()">Copy prayer</button>
+          <button class="btn-outline" onclick="sharePrayer()">Share ↗</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROSARY -->
+    <div class="panel" id="p-rosary">
+      <div class="mystery-tabs" id="myst-tabs"></div>
+      <div class="mystery-info"><h3 id="myst-title"></h3><p id="myst-desc"></p></div>
+      <div class="decades" id="decades"></div>
+    </div>
+
+    <!-- SAVED -->
+    <div class="panel" id="p-saved">
+      <div class="saved-list" id="saved-list"></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  Built with faith. May this tool help you walk closer to Christ.<br>
+  <span style="font-family:'Noto Sans Malayalam',sans-serif;font-style:normal;">വിശ്വാസത്തിൽ നിർമ്മിച്ചത്. ക്രിസ്തുവിലേക്ക് അടുക്കാൻ ഈ ഉപകരണം സഹായിക്കട്ടെ.</span>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+let lang = 'en';
+let isLoading = false;
+let chatHistory = [];
+let savedAnswers = JSON.parse(localStorage.getItem('cfc_saved') || '[]');
+let currentPrayerText = '';
+let activeMystery = 0;
+
+// ─── DATA ───────────────────────────────────────────────
+
+const PILLS = {
+  en: ["Why does God allow suffering?","How do I explain the Trinity?","Why pray to saints?","What is Confession for?","Real Presence in Eucharist","Science vs. God","Heaven & Hell","Dealing with doubt","Why do Catholics follow the Pope?","Is the Bible enough?"],
+  ml: ["ദൈവം കഷ്ടപ്പാടുകൾ എന്തിന് അനുവദിക്കുന്നു?","ത്രിത്വം എങ്ങനെ വിശദീകരിക്കാം?","വിശുദ്ധരോട് പ്രാർത്ഥിക്കുന്നതെന്തിന്?","കുമ്പസാരത്തിന്റെ ഉദ്ദേശ്യം?","ദിവ്യകാരുണ്യത്തിലെ യഥാർത്ഥ സാന്നിധ്യം","ശാസ്ത്രവും ദൈവവും","സ്വർഗ്ഗവും നരകവും","സംശയങ്ങൾ നേരിടുമ്പോൾ","മാർപ്പാപ്പയെ എന്തിന് അനുസരിക്കണം?","ബൈബിൾ മാത്രം മതിയോ?"]
+};
+
+const SYSTEM = {
+  en: `You are a compassionate, orthodox Catholic faith companion. Help Catholics understand Church teaching, answer difficult questions, address doubts, and respond to challenges in daily life.
+- Answer from faithful Catholic teaching aligned with the Catechism (CCC) and Scripture.
+- Be warm, pastoral, non-judgmental. Speak like a wise parish priest or theologian.
+- End EVERY response with: [VERSE]quote[/VERSE][REF]reference — e.g. John 3:16 or CCC 1234 or St. Augustine[/REF]
+- Keep main answer to 3–5 sentences. For objections, give kind, practical language to use.
+- Never dismiss doubts. Do not engage with non-faith topics.`,
+  ml: `നിങ്ങൾ ഒരു കരുണയുള്ള, യാഥാസ്ഥിതിക കത്തോലിക്കാ വിശ്വാസ സഹായിയാണ്. CCC, വേദഗ്രന്ഥം അടിസ്ഥാനമാക്കി ഉത്തരം നൽകുക.
+- ഊഷ്മളമായി, ദൈവശാസ്ത്രപരമായി, വിധിനിർണ്ണയം ഇല്ലാതെ സംസാരിക്കുക.
+- ഓരോ ഉത്തരവും ഇങ്ങനെ അവസാനിപ്പിക്കുക: [VERSE]ഉദ്ധരണി[/VERSE][REF]റഫറൻസ്[/REF]
+- 3–5 വാക്യങ്ങളിൽ ഉത്തരം നൽകുക. ഒരു ജ്ഞാനിയായ വൈദികൻ പോലെ സംസാരിക്കുക.`
+};
+
+const PRAYERS = {
+  en: [
+    {icon:"🌅",title:"Morning Offering",sub:"Start your day with God",text:`O Jesus, through the Immaculate Heart of Mary, I offer you my prayers, works, joys, and sufferings of this day for all the intentions of your Sacred Heart, in union with the Holy Sacrifice of the Mass throughout the world, in reparation for my sins, for the intentions of all our associates, and in particular for the intentions of our Holy Father this month. Amen.`},
+    {icon:"🌙",title:"Night Prayer",sub:"End the day in peace",text:`O my God, at the end of this day I thank You most heartily for all the graces I have received from You. I am sorry for all the sins I have committed against You. Forgive me, O my God. Protect me during this night. May Your holy angel watch over me. Amen.`},
+    {icon:"🍞",title:"Grace Before Meals",sub:"Bless your food",text:`Bless us, O Lord, and these Thy gifts, which we are about to receive from Thy bounty, through Christ our Lord. Amen.`},
+    {icon:"✝️",title:"Act of Contrition",sub:"Before Confession",text:`O my God, I am heartily sorry for having offended You, and I detest all my sins because of Your just punishments, but most of all because they offend You, my God, who are all good and deserving of all my love. I firmly resolve, with the help of Your grace, to sin no more and to avoid the near occasions of sin. Amen.`},
+    {icon:"❤️",title:"Act of Love",sub:"Love for God",text:`O my God, I love You above all things with my whole heart and soul, because You are all good and worthy of all love. I love my neighbour as myself for the love of You. I forgive all who have injured me and ask pardon of all whom I have injured. Amen.`},
+    {icon:"🕊️",title:"Come Holy Spirit",sub:"Prayer for guidance",text:`Come, Holy Spirit, fill the hearts of Your faithful and kindle in them the fire of Your love. Send forth Your Spirit and they shall be created, and You shall renew the face of the earth. O God, who by the light of the Holy Spirit instructed the hearts of the faithful, grant that by the same Holy Spirit we may be truly wise and ever rejoice in His consolation. Amen.`}
+  ],
+  ml: [
+    {icon:"🌅",title:"രാവിലത്തെ പ്രാർത്ഥന",sub:"ദൈവവുമായി ദിവസം ആരംഭിക്കുക",text:`ഈശോയേ, തിരുഹൃദയത്തിന്റെ ഉദ്ദേശ്യങ്ങൾക്കായി, ഈ ദിവസത്തിലെ എന്റെ പ്രാർത്ഥനകളും, പ്രവൃത്തികളും, സന്തോഷങ്ങളും, കഷ്ടപ്പാടുകളും, ഞാൻ അങ്ങേക്ക് സമർപ്പിക്കുന്നു. ലോകത്തെ വിശുദ്ധ ബലിയുമായി ഒന്നായി. ആമ്മേൻ.`},
+    {icon:"🌙",title:"രാത്രി പ്രാർത്ഥന",sub:"സമാധാനത്തോടെ ദിവസം അവസാനിപ്പിക്കുക",text:`ദൈവമേ, ഈ ദിവസം ലഭിച്ച എല്ലാ കൃപകൾക്കും ഞാൻ നന്ദി പറയുന്നു. ഞാൻ ചെയ്ത പാപങ്ങൾക്ക് ഞാൻ ദുഃഖിക്കുന്നു. ദൈവമേ, ഈ രാത്രി എന്നെ കാക്കണമേ. ആമ്മേൻ.`},
+    {icon:"🍞",title:"ഭക്ഷണത്തിനു മുമ്പ്",sub:"ഭക്ഷണ പ്രാർത്ഥന",text:`കർത്താവേ, ഞങ്ങൾക്കും, ഈ ഭക്ഷണത്തിനും, അങ്ങ് അനുഗ്രഹം നൽകണമേ. ക്രിസ്തുവഴി. ആമ്മേൻ.`},
+    {icon:"✝️",title:"അനുതാപ പ്രാർത്ഥന",sub:"കുമ്പസാരത്തിന് മുമ്പ്",text:`ദൈവമേ, ഞാൻ അങ്ങേക്ക് വിരോധമായി ചെയ്ത പാപങ്ങളിൽ ഞാൻ ഹൃദയപൂർവ്വം ദുഃഖിക്കുന്നു. ഇനി പാപം ചെയ്യുകയില്ലെന്ന് ദൃഢനിശ്ചയം ചെയ്യുന്നു. ആമ്മേൻ.`},
+    {icon:"❤️",title:"സ്നേഹ പ്രാർത്ഥന",sub:"ദൈവസ്നേഹം",text:`ദൈവമേ, ഞാൻ ഹൃദയം മുഴുവനായും, ആത്മാവ് മുഴുവനായും, അങ്ങേക്ക് ഏറ്റവും ഉയർന്ന സ്നേഹം അർപ്പിക്കുന്നു. ആമ്മേൻ.`},
+    {icon:"🕊️",title:"പരിശുദ്ധ ആത്മാവേ വരണമേ",sub:"നയനത്തിനുള്ള പ്രാർത്ഥന",text:`പരിശുദ്ധ ആത്മാവേ, വിശ്വാസികളുടെ ഹൃദയം നിറക്കണമേ. അങ്ങേ സ്നേഹത്തിന്റെ അഗ്നി ജ്വലിപ്പിക്കണമേ. ഭൂമിയുടെ മുഖം നവീകരിക്കണമേ. ആമ്മേൻ.`}
+  ]
+};
+
+const MYSTERIES = {
+  en:[
+    {name:"Joyful Mysteries",days:"Mon & Sat",desc:"Prayed on Mondays and Saturdays. They reflect on the Incarnation and early life of Jesus.",decades:[
+      {n:1,name:"The Annunciation",body:"The Angel Gabriel announces to Mary that she will conceive by the Holy Spirit. Fruit of the mystery: Humility."},
+      {n:2,name:"The Visitation",body:"Mary visits her cousin Elizabeth. Fruit of the mystery: Love of neighbour."},
+      {n:3,name:"The Nativity",body:"Jesus is born in Bethlehem. Fruit of the mystery: Poverty of spirit, detachment."},
+      {n:4,name:"The Presentation",body:"Mary and Joseph present the infant Jesus in the Temple. Fruit of the mystery: Obedience."},
+      {n:5,name:"Finding in the Temple",body:"The young Jesus is found teaching in the Temple after three days. Fruit: Joy in finding Jesus."}
+    ]},
+    {name:"Sorrowful Mysteries",days:"Tue & Fri",desc:"Prayed on Tuesdays and Fridays. They meditate on the Passion and Death of Jesus.",decades:[
+      {n:1,name:"Agony in the Garden",body:"Jesus prays in Gethsemane, sweating blood. Fruit of the mystery: Contrition for sin."},
+      {n:2,name:"Scourging at the Pillar",body:"Jesus is tied and whipped. Fruit of the mystery: Mortification of the senses."},
+      {n:3,name:"Crowning with Thorns",body:"Soldiers mock Jesus with a crown of thorns. Fruit: Moral courage."},
+      {n:4,name:"Carrying of the Cross",body:"Jesus carries His cross to Calvary. Fruit: Patience in suffering."},
+      {n:5,name:"The Crucifixion",body:"Jesus is crucified and dies for our sins. Fruit: Perseverance and salvation."}
+    ]},
+    {name:"Glorious Mysteries",days:"Wed & Sun",desc:"Prayed on Wednesdays and Sundays. They celebrate the Resurrection and glory of Jesus and Mary.",decades:[
+      {n:1,name:"The Resurrection",body:"Jesus rises from the dead on the third day. Fruit: Faith."},
+      {n:2,name:"The Ascension",body:"Jesus ascends to Heaven forty days after Easter. Fruit: Hope and desire for heaven."},
+      {n:3,name:"Descent of the Holy Spirit",body:"The Holy Spirit comes upon the Apostles at Pentecost. Fruit: Love of God."},
+      {n:4,name:"The Assumption",body:"Mary is taken body and soul into Heaven. Fruit: Grace of a happy death."},
+      {n:5,name:"Coronation of Mary",body:"Mary is crowned Queen of Heaven and Earth. Fruit: Trust in Mary's intercession."}
+    ]},
+    {name:"Luminous Mysteries",days:"Thursday",desc:"Added by Pope John Paul II in 2002. Prayed on Thursdays. They highlight Christ's public ministry.",decades:[
+      {n:1,name:"Baptism of Jesus",body:"Jesus is baptised in the Jordan by John, and the Father's voice is heard. Fruit: Openness to the Holy Spirit."},
+      {n:2,name:"Wedding at Cana",body:"Jesus performs His first miracle by turning water into wine. Fruit: To Jesus through Mary."},
+      {n:3,name:"Proclamation of the Kingdom",body:"Jesus calls all to conversion and forgiveness. Fruit: Repentance and trust in God."},
+      {n:4,name:"The Transfiguration",body:"Jesus is transfigured before Peter, James, and John. Fruit: Desire for holiness."},
+      {n:5,name:"Institution of the Eucharist",body:"At the Last Supper, Jesus gives us His Body and Blood. Fruit: Adoration of the Eucharist."}
+    ]}
+  ],
+  ml:[
+    {name:"സന്തോഷത്തിന്റെ രഹസ്യങ്ങൾ",days:"തിങ്കൾ & ശനി",desc:"തിങ്കളാഴ്ചയും ശനിയാഴ്ചയും ജപിക്കുന്നു. ഈശോയുടെ ജനനവും ബാല്യകാലവും ധ്യാനിക്കുന്നു.",decades:[
+      {n:1,name:"ദൂതന്റെ വരവ്",body:"ദൂതൻ ഗബ്രിയേൽ മറിയത്തോട് ഈശോ ജനിക്കുമെന്ന് അറിയിക്കുന്നു. ഫലം: താഴ്മ."},
+      {n:2,name:"മറിയം എലിസബത്തിനെ സന്ദർശിക്കുന്നു",body:"മറിയം ബന്ധു എലിസബത്തിനെ സന്ദർശിക്കുന്നു. ഫലം: അയൽക്കാരോടുള്ള സ്നേഹം."},
+      {n:3,name:"ഈശോ ജനിക്കുന്നു",body:"ഈശോ ബേത്‌ലഹേമിൽ ജനിക്കുന്നു. ഫലം: ദാരിദ്ര്യ ആത്മാവ്."},
+      {n:4,name:"ദേവാലയത്തിൽ അർപ്പണം",body:"മറിയവും യൗസേപ്പും ശിശുവിനെ ദേവാലയത്തിൽ സമർപ്പിക്കുന്നു. ഫലം: അനുസരണം."},
+      {n:5,name:"ദേവാലയത്തിൽ കണ്ടെത്തൽ",body:"ബാലനായ ഈശോ ദേവാലയത്തിൽ കണ്ടെത്തുന്നു. ഫലം: ആനന്ദം."}
+    ]},
+    {name:"ദുഃഖത്തിന്റെ രഹസ്യങ്ങൾ",days:"ചൊവ്വ & വെള്ളി",desc:"ചൊവ്വാഴ്ചയും വെള്ളിയാഴ്ചയും ജപിക്കുന്നു. ഈശോയുടെ പീഡകളും മരണവും ധ്യാനിക്കുന്നു.",decades:[
+      {n:1,name:"ഗത്സമൻ തോട്ടത്തിൽ",body:"ഈശോ ഗത്സമൻ തോട്ടത്തിൽ പ്രാർത്ഥിക്കുന്നു. ഫലം: പാപത്തിൽ ദുഃഖം."},
+      {n:2,name:"തൂണോട് ചേർത്ത് അടിക്കൽ",body:"ഈശോ ചമ്മട്ടി കൊണ്ട് അടിക്കപ്പെടുന്നു. ഫലം: ഇന്ദ്രിയ നിഗ്രഹം."},
+      {n:3,name:"മുൾക്കിരീടം ചൂടൽ",body:"പടയാളികൾ ഈശോക്ക് മുൾക്കിരീടം ചൂടിക്കുന്നു. ഫലം: ധൈര്യം."},
+      {n:4,name:"കുരിശ് ചുമക്കൽ",body:"ഈശോ കൽവേരിയിലേക്ക് കുരിശ് ചുമക്കുന്നു. ഫലം: ക്ഷമ."},
+      {n:5,name:"കുരിശിൽ മരണം",body:"ഈശോ നമ്മുടെ പാപങ്ങൾക്കായി കുരിശിൽ മരിക്കുന്നു. ഫലം: രക്ഷ."}
+    ]},
+    {name:"മഹത്വത്തിന്റെ രഹസ്യങ്ങൾ",days:"ബുധൻ & ഞായർ",desc:"ബുധനാഴ്ചയും ഞായറാഴ്ചയും ജപിക്കുന്നു. ഈശോയുടെ ഉത്ഥാനവും മഹത്വവും ധ്യാനിക്കുന്നു.",decades:[
+      {n:1,name:"ഉത്ഥാനം",body:"ഈശോ മൂന്നാം ദിവസം ഉയിർത്തെഴുന്നേൽക്കുന്നു. ഫലം: വിശ്വാസം."},
+      {n:2,name:"സ്വർഗ്ഗാരോഹണം",body:"ഈശോ സ്വർഗ്ഗത്തിലേക്ക് എഴുന്നെള്ളുന്നു. ഫലം: പ്രത്യാശ."},
+      {n:3,name:"പരിശുദ്ധ ആത്മാവിന്റെ വരവ്",body:"പരിശുദ്ധ ആത്മാവ് അപ്പൊസ്തലർക്ക് ഇറങ്ങിവരുന്നു. ഫലം: ദൈവസ്നേഹം."},
+      {n:4,name:"മറിയത്തിന്റെ സ്വർഗ്ഗാരോഹണം",body:"മറിയം ശരീരത്തോടും ആത്മാവോടും കൂടി സ്വർഗ്ഗത്തിലേക്ക് എടുക്കപ്പെടുന്നു. ഫലം: ഭദ്രമായ മരണം."},
+      {n:5,name:"മറിയത്തിന്റെ കിരീടധാരണം",body:"മറിയം സ്വർഗ്ഗരാജ്ഞിയായി അഭിഷേകം ചെയ്യപ്പെടുന്നു. ഫലം: മറിയത്തിലുള്ള ആശ്രയം."}
+    ]},
+    {name:"പ്രകാശത്തിന്റെ രഹസ്യങ്ങൾ",days:"വ്യാഴം",desc:"വ്യാഴാഴ്ച ജപിക്കുന്നു. ഈശോയുടെ പരസ്യ ജീവിതം ധ്യാനിക്കുന്നു.",decades:[
+      {n:1,name:"ഈശോ മാമ്മോദീസ സ്വീകരിക്കുന്നു",body:"ഈശോ യോർദ്ദാനിൽ മാമ്മോദീസ ഏൽക്കുന്നു. ഫലം: പരിശുദ്ധ ആത്മാവിനോടുള്ള തുറവ്."},
+      {n:2,name:"കാനായിലെ കല്യാണം",body:"ഈശോ വെള്ളം വീഞ്ഞാക്കി ആദ്യ അദ്ഭുതം ചെയ്യുന്നു. ഫലം: മറിയം വഴി ഈശോ."},
+      {n:3,name:"രാജ്യത്തിന്റെ പ്രഘോഷണം",body:"ഈശോ മനം മാറ്റത്തിനും ക്ഷമക്കും ആഹ്വാനം ചെയ്യുന്നു. ഫലം: ദൈവത്തിലുള്ള ആശ്രയം."},
+      {n:4,name:"രൂപാന്തരീകരണം",body:"ഈശോ മലമുകളിൽ രൂപാന്തരപ്പെടുന്നു. ഫലം: വിശുദ്ധിയോടുള്ള ആഗ്രഹം."},
+      {n:5,name:"ദിവ്യകാരുണ്യ സ്ഥാപനം",body:"അന്ത്യ അത്താഴത്തിൽ ഈശോ ദിവ്യകാരുണ്യം നൽകുന്നു. ഫലം: ദിവ്യകാരുണ്യ ആരാധന."}
+    ]}
+  ]
+};
+
+// ─── API KEY ─────────────────────────────────────────────
+
+function saveKey(val) {
+  localStorage.setItem('cfc_apikey', val.trim());
+  if (val.trim()) document.getElementById('api-notice').style.display = 'none';
+}
+
+function getKey() {
+  return localStorage.getItem('cfc_apikey') || '';
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  const k = getKey();
+  if (k) {
+    document.getElementById('apiKey').value = k;
+    document.getElementById('api-notice').style.display = 'none';
+  }
+  renderPills();
+  renderWelcome();
+  renderPrayers();
+  renderMysteries(0);
+  renderSaved();
+});
+
+// ─── TABS ─────────────────────────────────────────────────
+
+function showTab(t) {
+  ['chat','prayer','rosary','saved'].forEach(id => {
+    document.getElementById('p-' + id).classList.toggle('active', id === t);
+    document.getElementById('t-' + id).classList.toggle('active', id === t);
+  });
+  if (t === 'saved') renderSaved();
+}
+
+// ─── LANGUAGE ─────────────────────────────────────────────
+
+function setLang(l) {
+  lang = l;
+  document.querySelectorAll('.lang-btn').forEach((b, i) => b.classList.toggle('active', i === (l === 'en' ? 0 : 1)));
+  const ta = document.getElementById('userInput');
+  ta.placeholder = l === 'ml' ? 'വിശ്വാസത്തെക്കുറിച്ച് ഒരു ചോദ്യം ചോദിക്കൂ...' : 'Ask a question about your faith...';
+  ta.className = l === 'ml' ? 'ml' : '';
+  renderPills();
+  renderPrayers();
+  renderMysteries(activeMystery);
+  renderSaved();
+}
+
+// ─── CHAT ─────────────────────────────────────────────────
+
+function renderPills() {
+  const c = document.getElementById('pills');
+  c.innerHTML = '';
+  PILLS[lang].forEach(q => {
+    const b = document.createElement('button');
+    b.className = lang === 'ml' ? 'pill ml' : 'pill';
+    b.textContent = q;
+    b.onclick = () => askQ(q);
+    c.appendChild(b);
+  });
+}
+
+function renderWelcome() {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.innerHTML = `<span class="slabel">Faith Companion</span><div class="bubble"><div class="welcome-card"><strong>Welcome, friend in Christ.</strong>Ask me anything about the Catholic faith — answering doubts, responding to questions, understanding Scripture and Church teaching. I answer in English or Malayalam.</div></div>`;
+  chat.appendChild(div);
+}
+
+function autoResize(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 120) + 'px';
+}
+
+function handleKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMessage(); }
+}
+
+function askQ(q) {
+  document.getElementById('userInput').value = q;
+  sendMessage();
+}
+
+function appendMsg(role, html, isMl) {
+  const chat = document.getElementById('chat');
+  const div = document.createElement('div');
+  div.className = 'msg ' + role;
+  const lbl = document.createElement('span');
+  lbl.className = 'slabel';
+  lbl.textContent = role === 'user' ? (isMl ? 'നിങ്ങൾ' : 'You') : (isMl ? 'വിശ്വാസ സഹായി' : 'Faith Companion');
+  const bub = document.createElement('div');
+  bub.className = 'bubble';
+  if (isMl && role === 'ai') bub.style.fontFamily = "'Noto Sans Malayalam', sans-serif";
+  bub.innerHTML = html;
+  div.appendChild(lbl);
+  div.appendChild(bub);
+  chat.appendChild(div);
+  div.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  return bub;
+}
+
+function formatReply(text, isMl) {
+  const vm = text.match(/\[VERSE\]([\s\S]*?)\[\/VERSE\]/);
+  const rm = text.match(/\[REF\]([\s\S]*?)\[\/REF\]/);
+  let main = text.replace(/\[VERSE\][\s\S]*?\[\/VERSE\]/g, '').replace(/\[REF\][\s\S]*?\[\/REF\]/g, '').trim();
+  let html = `<p style="line-height:1.8;">${main.replace(/\n\n/g,'</p><p style="line-height:1.8;margin-top:8px;">').replace(/\n/g,'<br>')}</p>`;
+  if (vm && rm) html += `<div class="verse-block${isMl?' ml':''}">${vm[1].trim()}<cite>— ${rm[1].trim()}</cite></div>`;
+  const plain = main + (vm ? '\n\n' + vm[1].trim() + ' — ' + (rm ? rm[1].trim() : '') : '');
+  return { html, plain };
+}
+
+async function sendMessage() {
+  if (isLoading) return;
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if (!text) return;
+  const apiKey = getKey();
+  if (!apiKey) { showToast('Please enter your API key first'); document.getElementById('api-notice').style.display = 'block'; return; }
+  const curLang = lang, isMl = curLang === 'ml';
+  input.value = ''; input.style.height = 'auto';
+  isLoading = true; document.getElementById('sendBtn').disabled = true;
+  appendMsg('user', `<p>${text.replace(/</g,'&lt;').replace(/>/g,'&gt;')}</p>`, isMl);
+  chatHistory.push({ role: 'user', content: text });
+  const chat = document.getElementById('chat');
+  const ld = document.createElement('div');
+  ld.className = 'msg ai'; ld.id = 'ld';
+  const dots = document.createElement('div'); dots.className = 'loading-dots';
+  dots.innerHTML = '<div class="dot"></div><div class="dot"></div><div class="dot"></div>';
+  ld.appendChild(dots); chat.appendChild(ld);
+  ld.scrollIntoView({ behavior: 'smooth', block: 'end' });
+  try {
+    const res = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-api-key': apiKey, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({ model: 'claude-opus-4-5', max_tokens: 1000, system: SYSTEM[curLang], messages: chatHistory })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const reply = data.content?.map(b => b.text || '').join('') || 'Sorry, something went wrong.';
+    document.getElementById('ld')?.remove();
+    const { html, plain } = formatReply(reply, isMl);
+    const bub = appendMsg('ai', html, isMl);
+    const sa = document.createElement('div'); sa.className = 'msg-actions';
+    const sb = document.createElement('button'); sb.className = 'act-btn';
+    sb.textContent = isMl ? 'സേവ് ചെയ്യുക ✦' : 'Save answer ✦';
+    const savedQ = text, savedA = plain;
+    sb.onclick = () => { savedAnswers.push({ q: savedQ, a: savedA, lang: curLang }); localStorage.setItem('cfc_saved', JSON.stringify(savedAnswers)); sb.textContent = isMl ? 'സേവ് ചെയ്തു ✓' : 'Saved ✓'; sb.disabled = true; showToast(isMl ? 'ഉത്തരം സേവ് ചെയ്തു!' : 'Answer saved!'); };
+    sa.appendChild(sb); bub.after(sa);
+    chatHistory.push({ role: 'assistant', content: reply });
+  } catch (e) {
+    document.getElementById('ld')?.remove();
+    appendMsg('ai', `<p style="color:#A32D2D;">Error: ${e.message}. Please check your API key.</p>`, isMl);
+  }
+  isLoading = false; document.getElementById('sendBtn').disabled = false;
+}
+
+// ─── PRAYERS ──────────────────────────────────────────────
+
+function renderPrayers() {
+  const g = document.getElementById('prayer-grid');
+  g.innerHTML = '';
+  document.getElementById('prayer-box').classList.remove('show');
+  PRAYERS[lang].forEach((p, i) => {
+    const d = document.createElement('div');
+    d.className = 'prayer-card';
+    d.innerHTML = `<div class="p-icon">${p.icon}</div><div class="p-title">${p.title}</div><div class="p-sub">${p.sub}</div>`;
+    d.onclick = () => showPrayer(i, d);
+    g.appendChild(d);
+  });
+}
+
+function showPrayer(i, card) {
+  document.querySelectorAll('.prayer-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  const p = PRAYERS[lang][i];
+  document.getElementById('prayer-title').textContent = p.title;
+  const body = document.getElementById('prayer-body');
+  body.textContent = p.text;
+  body.className = lang === 'ml' ? 'ml' : '';
+  currentPrayerText = p.text;
+  document.getElementById('prayer-box').classList.add('show');
+}
+
+function copyPrayer() {
+  navigator.clipboard.writeText(currentPrayerText).then(() => showToast(lang === 'ml' ? 'പ്രാർത്ഥന പകർത്തി!' : 'Prayer copied!')).catch(() => {});
+}
+
+function sharePrayer() {
+  if (navigator.share) { navigator.share({ title: 'Catholic Prayer', text: currentPrayerText }).catch(() => {}); }
+  else copyPrayer();
+}
+
+// ─── ROSARY ──────────────────────────────────────────────
+
+function renderMysteries(idx) {
+  activeMystery = idx;
+  const data = MYSTERIES[lang];
+  const tabs = document.getElementById('myst-tabs');
+  tabs.innerHTML = '';
+  data.forEach((m, i) => {
+    const b = document.createElement('button');
+    b.className = 'myst-btn' + (i === idx ? ' active' : '');
+    b.textContent = m.name;
+    b.onclick = () => renderMysteries(i);
+    tabs.appendChild(b);
+  });
+  const m = data[idx];
+  document.getElementById('myst-title').textContent = `${m.name} — ${m.days}`;
+  const desc = document.getElementById('myst-desc');
+  desc.textContent = m.desc;
+  desc.className = lang === 'ml' ? 'ml' : '';
+  const dec = document.getElementById('decades');
+  dec.innerHTML = '';
+  m.decades.forEach(d => {
+    const div = document.createElement('div');
+    div.className = 'decade';
+    div.innerHTML = `<div class="decade-head"><span class="decade-num">${d.n}°</span><span class="decade-name${lang==='ml'?' ml':''}">${d.name}</span><span class="decade-chevron">▾</span></div><div class="decade-body${lang==='ml'?' ml':''}">${d.body}</div>`;
+    div.onclick = () => div.classList.toggle('open');
+    dec.appendChild(div);
+  });
+}
+
+// ─── SAVED ───────────────────────────────────────────────
+
+function renderSaved() {
+  const list = document.getElementById('saved-list');
+  if (savedAnswers.length === 0) {
+    list.innerHTML = `<div class="saved-empty">${lang === 'ml' ? 'ഇതുവരെ ഒന്നും സേവ് ചെയ്തിട്ടില്ല. ഒരു ഉത്തരം സേവ് ചെയ്യൂ!' : 'No saved answers yet. Save an answer from the chat tab!'}</div>`;
+    return;
+  }
+  list.innerHTML = '';
+  savedAnswers.forEach((item, i) => {
+    const isMl = item.lang === 'ml';
+    const div = document.createElement('div');
+    div.className = 'saved-item';
+    div.innerHTML = `<div class="saved-q">${item.q}</div><div class="saved-a${isMl?' ml':''}">${item.a.replace(/\n/g,'<br>')}</div><div class="saved-actions"><button class="btn-share" onclick="shareItem(${i})">Share ↗</button><button class="btn-del" onclick="deleteItem(${i})">${isMl?'നീക്കം ചെയ്യുക':'Delete'}</button></div>`;
+    list.appendChild(div);
+  });
+}
+
+function deleteItem(i) { savedAnswers.splice(i, 1); localStorage.setItem('cfc_saved', JSON.stringify(savedAnswers)); renderSaved(); }
+
+function shareItem(i) {
+  const item = savedAnswers[i];
+  const text = `Q: ${item.q}\n\nA: ${item.a}\n\n— Catholic Faith Companion`;
+  if (navigator.share) { navigator.share({ title: 'Catholic Faith Companion', text }).catch(() => {}); }
+  else { navigator.clipboard.writeText(text).then(() => showToast(lang === 'ml' ? 'ക്ലിപ്ബോർഡിൽ പകർത്തി!' : 'Copied to clipboard!')).catch(() => {}); }
+}
+
+// ─── TOAST ───────────────────────────────────────────────
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2400);
+}
+</script>
+</body>
+</html>
